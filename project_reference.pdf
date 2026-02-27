@@ -1,0 +1,374 @@
+# PRAMANIKA — Complete Project Reference
+## Publication Title Verification System for PRGI/RNI
+
+---
+
+## Part 1: Project Structure After Cleanup
+
+```
+XIM/
+├── backend/
+│   ├── main.py                    ← FastAPI entry point
+│   ├── config.py                  ← All constants, word-lists, thresholds
+│   ├── requirements.txt           ← Python dependencies
+│   ├── calculate_accuracy.py      ← Accuracy benchmarking script
+│   ├── profile_speed.py           ← Latency profiling script
+│   ├── seed_77k.py                ← Seeds 77K PRGI titles into DB
+│   ├── train_custom_models.py     ← Trains semantic + ML model
+│   ├── test_eval.py               ← Integration test for evaluations
+│   ├── test_prgi_100.py           ← Batch accuracy test (100 titles)
+│   ├── pramanika.db               ← SQLite database (root copy)
+│   ├── api/
+│   │   ├── auth.py                ← JWT login/register endpoints
+│   │   ├── evaluate.py            ← /evaluate and /evaluate/upload endpoints
+│   │   ├── routes.py              ← History, admin, audit, overrides, monitoring
+│   │   ├── analytics.py           ← Analytics and stats endpoints
+│   │   └── application.py        ← Application management endpoints
+│   ├── core/
+│   │   ├── normalizer.py          ← L1: Input normalization
+│   │   ├── retrieval.py           ← L2: TF-IDF candidate retrieval
+│   │   ├── similarity.py          ← L3: 5-dimensional similarity engine
+│   │   ├── custom_phonetics.py    ← Custom Indic phonetic algorithm
+│   │   ├── rules.py               ← L4: 18 PRGI rule engine
+│   │   ├── features.py            ← L5: ML feature aggregation
+│   │   ├── model.py               ← L6: Calibrated ML model
+│   │   ├── decision.py            ← L7-8: Decision + risk classification
+│   │   ├── pipeline.py            ← End-to-end orchestrator
+│   │   ├── nlp_enrichment.py      ← NLP layer: language detection, NER, POS
+│   ├── governance/
+│   │   ├── audit.py               ← Audit trail logging
+│   │   ├── drift.py               ← Model drift detection
+│   │   ├── fairness.py            ← Fairness monitoring
+│   │   ├── legal.py               ← Legal compliance checks
+│   │   ├── overrides.py           ← Manual override system
+│   │   └── policy.py              ← Decision policy management
+│   ├── db/
+│   │   ├── database.py            ← SQLAlchemy engine setup
+│   │   ├── models.py              ← ORM table definitions
+│   │   └── seed.py                ← Database seeder
+│   ├── data/
+│   │   ├── models/                ← Trained ML models (joblib files)
+│   │   ├── pramanika.db           ← Primary SQLite database
+│   │   └── prgi_scraped.json      ← 77K+ titles scraped from PRGI
+│   └── auth/                      ← Auth utilities (JWT helpers)
+├── frontend/
+│   ├── app/
+│   │   ├── layout.tsx             ← Root layout (navbar, auth shell)
+│   │   ├── page.tsx               ← Root redirect → /evaluate
+│   │   ├── globals.css            ← Full design system CSS
+│   │   ├── evaluate/page.tsx      ← Title evaluation page
+│   │   ├── dashboard/page.tsx     ← Analytics dashboard
+│   │   ├── history/page.tsx       ← Evaluation history
+│   │   ├── admin/page.tsx         ← Admin controls
+│   │   ├── audit/page.tsx         ← Audit log viewer
+│   │   ├── fairness/page.tsx      ← Fairness stats
+│   │   ├── monitoring/page.tsx    ← System monitoring
+│   │   ├── overrides/page.tsx     ← Manual override management
+│   │   ├── workflow/page.tsx      ← PRGI workflow guide
+│   │   ├── login/page.tsx         ← Auth pages
+│   │   ├── components/            ← RadarChart, reusable UI
+│   │   └── lib/
+│   │       ├── api.ts             ← All HTTP client functions
+│   │       └── types.ts           ← TypeScript type definitions
+│   └── next.config.ts             ← Next.js configuration
+```
+
+---
+
+## Part 2: Every File — Purpose & Role
+
+### Backend Core
+
+| File | Why It Exists |
+|---|---|
+| [main.py](file:///a:/XIM/backend/main.py) | FastAPI application factory. Registers all routers, adds CORS middleware, runs startup events (DB init, index loading, model warm-up, NLP layer preloading). THE glue that holds the backend together. |
+| [config.py](file:///a:/XIM/backend/config.py) | Single source of truth for all tuning constants — word-lists (OFFENSIVE_WORDS, BANNED_WORDS, SOVEREIGNTY_TERMS), RISK_BANDS thresholds, MODEL_DIR path, policy weights. If you change a constant it cascades everywhere. |
+| [requirements.txt](file:///a:/XIM/backend/requirements.txt) | Python dependency manifest. Used by `pip install -r requirements.txt` to recreate the environment. |
+| [calculate_accuracy.py](file:///a:/XIM/backend/calculate_accuracy.py) | Dev-only benchmarking script. Runs 100 known title pairs through the pipeline and measures correct accept/reject rate. Used to validate model quality during development. |
+| [profile_speed.py](file:///a:/XIM/backend/profile_speed.py) | Dev-only latency profiler. Times each stage of the pipeline to identify bottlenecks. Not used in production. |
+| [seed_77k.py](file:///a:/XIM/backend/seed_77k.py) | One-time data script to insert ~77,000 registered PRGI titles from [prgi_scraped.json](file:///a:/XIM/backend/data/prgi_scraped.json) into the database. Run only once to populate the database. |
+| [train_custom_models.py](file:///a:/XIM/backend/train_custom_models.py) | One-time training script. Trains the sentence-transformer semantic model and the logistic regression classifier. Saves artifacts to `data/models/`. |
+| [test_eval.py](file:///a:/XIM/backend/test_eval.py) | Integration test that submits a title to the API and validates the response shape. |
+| [test_prgi_100.py](file:///a:/XIM/backend/test_prgi_100.py) | Accuracy validation test — runs 100 real PRGI title pairs and checks decision correctness. Useful before submitting to hackathon. |
+
+### Backend API Layer ([api/](file:///a:/XIM/frontend/app/lib/api.ts#29-60))
+
+| File | Why It Exists |
+|---|---|
+| [auth.py](file:///a:/XIM/backend/api/auth.py) | Handles user login and registration. Issues JWT tokens on success. Protects all other endpoints via `Depends(get_current_user)`. |
+| [evaluate.py](file:///a:/XIM/backend/api/evaluate.py) | Core evaluation endpoints: `POST /api/evaluate` (manual title input) and `POST /api/evaluate/upload` (CSV/PDF file upload). Entry point for all title verification requests. |
+| [routes.py](file:///a:/XIM/backend/api/routes.py) | Groups 5 secondary routers: history (past evaluations), admin (policy management), audit (audit log), overrides (manual verdicts), monitoring (system health). |
+| [analytics.py](file:///a:/XIM/backend/api/analytics.py) | Provides aggregated statistics (decision counts, similarity distributions) for the dashboard charts. |
+| [application.py](file:///a:/XIM/backend/api/application.py) | Manages application lifecycle — viewing submitted applications, status updates. |
+
+### Backend Core Engine (`core/`)
+
+| File | Why It Exists |
+|---|---|
+| [normalizer.py](file:///a:/XIM/backend/core/normalizer.py) | **L1**: Every submitted title passes through here first. Strips invisible chars, replaces homoglyphs (Cyrillic 'A' → Latin 'A'), Unicode-normalizes (NFC→NFKD), transliterates (Hindi→Latin via unidecode), lowercases, strips punctuation. Ensures comparisons are fair and adversarial tricks don't bypass detection. |
+| [retrieval.py](file:///a:/XIM/backend/core/retrieval.py) | **L2**: Maintains the in-memory index of all 160K+ registered titles. Uses TF-IDF vectorization with character n-grams (2-4) to find the top-50 most similar candidates quickly without full scan. Now also supports [add_title()](file:///a:/XIM/backend/core/retrieval.py#115-138) to track new submissions live. |
+| [similarity.py](file:///a:/XIM/backend/core/similarity.py) | **L3**: The heart of the engine. Computes 5 similarity dimensions for every candidate pair and returns a weighted combined score. Also contains `_INDIC_SYNONYM_BRIDGE` for cross-language meaning detection. |
+| [custom_phonetics.py](file:///a:/XIM/backend/core/custom_phonetics.py) | Bespoke Indic phonetic algorithm. Replaces English Soundex/Metaphone with India-specific rules (bh→b, kh→k, dh→d, w↔v, z↔j, ee→i, etc.). Generates a 6-char phonetic skeleton for each word. |
+| [rules.py](file:///a:/XIM/backend/core/rules.py) | **L4**: 18 official PRGI admissibility rule checks plus NER/POS-augmented dynamic checks. Flags disallowed words, abbreviations, sovereignty terms, TV channel names, foreign places, national leaders, combinations, and more. |
+| [features.py](file:///a:/XIM/backend/core/features.py) | **L5**: Converts the raw similarity scores and rule outputs into a fixed-length numeric feature vector that the ML model can consume. Also computes conflict density and conflict entropy. |
+| [model.py](file:///a:/XIM/backend/core/model.py) | **L6**: The calibrated logistic regression classifier. Loads a pre-trained model from disk, runs Platt-calibrated probability prediction, estimates uncertainty via feature perturbation, computes per-feature contributions. |
+| [decision.py](file:///a:/XIM/backend/core/decision.py) | **L7-L8**: Applies policy weights and rule overrides to the raw probability, then classifies into risk bands (Safe/Moderate/High/Critical), generates the human-readable explanation trace, and returns the final verdict (ACCEPTED/REJECTED) plus the hackathon-required `verification_probability`. |
+| [pipeline.py](file:///a:/XIM/backend/core/pipeline.py) | The orchestrator. Calls every layer in sequence (L1→L1b→L2→L3→L4→L5→L6→L7-L8), offloads DB writes to background tasks, updates the live index. The single function [evaluate_title()](file:///a:/XIM/backend/core/pipeline.py#24-284) is what each API endpoint calls. |
+| [nlp_enrichment.py](file:///a:/XIM/backend/core/nlp_enrichment.py) | **L1b** (new): Three NLP capabilities injected between normalization and retrieval. Language detection (Lingua + langdetect), Named Entity Recognition (spaCy), and POS tagging — all lazy-loaded and cached. |
+
+### Governance Layer (`governance/`)
+
+| File | Why It Exists |
+|---|---|
+| [audit.py](file:///a:/XIM/backend/governance/audit.py) | Every evaluation writes an audit event with timestamp, user, title, and outcome. Required for PRGI regulatory compliance. |
+| [drift.py](file:///a:/XIM/backend/governance/drift.py) | Detects if the model's output distribution is shifting over time (e.g., suddenly accepting more titles). Alerts when probability averages drift beyond 2σ. |
+| [fairness.py](file:///a:/XIM/backend/governance/fairness.py) | Measures whether decisions are consistent across languages and states. Catches demographic-level bias. |
+| [legal.py](file:///a:/XIM/backend/governance/legal.py) | The `LEGAL_DISCLAIMER` string and controlled vocabulary sanitizer — ensures no legally problematic language appears in the system's output. |
+| [overrides.py](file:///a:/XIM/backend/governance/overrides.py) | Allows admin to manually override a machine decision with a human verdict. Logs the override with justification. |
+| [policy.py](file:///a:/XIM/backend/governance/policy.py) | Manages `DecisionPolicy` records — the weights assigned to each similarity dimension and the acceptance threshold. Policies are versioned and time-bounded. |
+
+### Database Layer ([db/](file:///a:/XIM/backend/pramanika.db))
+
+| File | Why It Exists |
+|---|---|
+| `database.py` | Creates the SQLAlchemy engine and `SessionLocal` factory. Also defines `init_db()` to create all tables. |
+| [models.py](file:///a:/XIM/backend/test_models.py) | ORM definitions for 7 tables: [User](file:///a:/XIM/frontend/app/lib/api.ts#19-24), `RegisteredTitle`, `Application`, `EvaluationResult`, `SimilarityDetail`, `DecisionPolicy`, [AuditLog](file:///a:/XIM/frontend/app/lib/api.ts#134-136). |
+| [seed.py](file:///a:/XIM/backend/force_seed.py) | Seeds default admin user, decision policy, and minimal title dataset on first startup. |
+
+### Data (`data/`)
+
+| File | Why It Exists |
+|---|---|
+| [pramanika.db](file:///a:/XIM/backend/pramanika.db) | The primary SQLite database. Contains all 77K+ registered PRGI titles + all evaluated applications. |
+| [prgi_scraped.json](file:///a:/XIM/backend/data/prgi_scraped.json) | Raw JSON of PRGI titles scraped from the public registry. Source of ground truth for the retrieval index. |
+| `models/` | Stores `pramanika_model_latest.joblib` (ML classifier) and `custom_semantic_model/` (fine-tuned sentence-transformer). |
+
+### Frontend (`frontend/app/`)
+
+| File | Why It Exists |
+|---|---|
+| `layout.tsx` | Root layout wrapping all pages. Contains the top navigation bar, auth check redirect, global font loading. |
+| `globals.css` | Entire design system — CSS variables (colors, spacing), glassmorphism card styles, risk-badge colors, sim-bar components, trace timeline, animations. |
+| `evaluate/page.tsx` | The main feature page. Form for title input + file upload. On submit: calls API, renders verdict banner, radar chart per conflict, explanation trace, rule triggers, modify/resubmit buttons. |
+| `dashboard/page.tsx` | Charts showing evaluation statistics — decision distribution, daily volume, top conflict titles. |
+| `history/page.tsx` | Table of all past evaluations with filters. |
+| `admin/page.tsx` | Policy editor. Allows admin to change similarity weights and thresholds. |
+| `audit/page.tsx` | Audit log viewer showing who evaluated what and when. |
+| `fairness/page.tsx` | Fairness stats — decision consistency across language groups. |
+| `monitoring/page.tsx` | System health — API latency, model version. |
+| `overrides/page.tsx` | List and create manual overrides for contested decisions. |
+| `workflow/page.tsx` | Step-by-step PRGI workflow guide for non-technical users. |
+| `lib/api.ts` | All `fetch()` calls to the backend, with auth headers and error handling. Exports: `evaluateTitle`, `evaluateFile`, `getHistory`, `getAnalytics`, etc. |
+| `lib/types.ts` | TypeScript interfaces for `EvaluationResponse`, `ConflictDetail`, `RuleTrigger` etc. |
+| `components/RadarChart.tsx` | SVG radar/spider chart rendered per conflict — shows the 5 similarity dimensions visually. Pure canvas math, no external chart library. |
+
+---
+
+## Part 3: Algorithms & Methods Used
+
+### 1. TF-IDF with Character N-Grams (Retrieval Layer)
+**Definition**: Term Frequency–Inverse Document Frequency is a numerical statistic reflecting the importance of a term to a document relative to the corpus. Character n-grams (sequences of n characters) allow matching subword patterns regardless of word boundaries.
+
+**How used**: The retrieval engine builds a TF-IDF matrix for all 160K registered titles using 2–4 character n-grams. When a new title arrives, its n-gram vector is computed and cosine-compared against the full matrix in milliseconds (vectorized NumPy/SciPy). Top 50 candidates are returned for deep analysis.
+
+**Why n-grams over word tokens?** Because "DainikBhaskar" and "Dainik Bhaskar" share the same character sequences even if tokenized differently. Also handles misspellings.
+
+---
+
+### 2. Levenshtein Edit Distance
+**Definition**: Minimum number of single-character insertions, deletions, or substitutions to transform one string into another.
+
+**How used**: `rapidfuzz.distance.Levenshtein.distance(a, b)` is one of 3 string similarity metrics. Converted to a ratio: `1 - dist / max(len(a), len(b))`. Catches spelling variations like "Namaskar" vs "Namascar".
+
+---
+
+### 3. Jaro-Winkler Similarity
+**Definition**: Extension of Jaro distance that gives extra weight to titles with common prefixes. Range: 0.0 (no match) to 1.0 (identical).
+
+**How used**: `jellyfish.jaro_winkler_similarity(a, b)` — especially effective at catching prefix-heavy variations like "The Hindu" vs "The Hindustan".
+
+---
+
+### 4. Token Sort Ratio (RapidFuzz)
+**Definition**: Sorts tokens alphabetically before comparing so word-order differences don't affect the score. Uses the Levenshtein subsequence on sorted tokens.
+
+**How used**: `fuzz.token_sort_ratio(a, b) / 100` — catches "India Times" vs "Times India" as highly similar.
+
+**Combined string similarity** = `0.35 × Levenshtein + 0.35 × Jaro-Winkler + 0.30 × TokenSort`
+
+---
+
+### 5. Custom Indic Phonetic Algorithm
+**Definition**: A bespoke phonetic encoding for Romanized Indian words. Unlike Soundex (English-only), it handles:
+- Aspirates: `bh→b`, `dh→d`, `kh→k`, `gh→g`, `ph→f`, `th→t`
+- Vowel normalization: `ee→i`, `oo→u`, terminal silent `a` removed
+- Consonant equivalences: `w↔v`, `z↔j`, `q↔k`, `c→k`
+- Geminate removal: `tt→t`, `nn→n`
+- Vowel stripping (consonant skeleton extraction)
+
+**How used**: Each word is encoded to a 6-character phonetic skeleton. If two words' skeletons match exactly → full match. If within Levenshtein distance 1 → partial match (0.8 credit). This catches "Namaskar" ≈ "Namascar" ≈ "Namaskaar".
+
+---
+
+### 6. Sentence Transformers (Neural Semantic Similarity)
+**Definition**: Transformer-based neural networks that encode sentences into dense fixed-dimension vectors such that semantically similar sentences are geometrically close (high cosine similarity).
+
+**How used**: A custom fine-tuned `SentenceTransformer` model is loaded at startup. For each evaluation, ALL 50 candidate titles are encoded in a single batch call (`batch_semantic_similarity`), then cosine similarity is computed using `sklearn.metrics.pairwise.cosine_similarity`. This catches thematic equivalences like "Morning Herald" ≈ "Dawn Dispatch" even with no shared words.
+
+---
+
+### 7. Longest Common Subsequence (Structural Similarity)
+**Definition**: The longest sequence of tokens that appears in the same relative order in both titles, even if not contiguous.
+
+**How used**: Used in `structural_similarity()` as one of 3 structural metrics. Combined with Jaccard set overlap (shared tokens / union of tokens) and length ratio.
+
+**Structural similarity** = `0.45 × Jaccard + 0.35 × LCS_ratio + 0.20 × length_ratio`
+
+---
+
+### 8. Indic Synonym Bridge (Cross-Language Similarity)
+**Definition**: A hand-curated dictionary mapping 50+ common Indian publication domain words (from Hindi, Urdu, Marathi, Bengali) to their English equivalents.
+
+**How used**: Before comparing two normalized titles, each token is looked up in the bridge. "pratidin sandhya" → "daily evening". Then string similarity is re-computed on translated forms. The maximum of (translated_sim, base_sim) is used. This catches the exact hackathon example: "Pratidin Sandhya" ≈ "Daily Evening".
+
+---
+
+### 9. Conflict Density Scoring
+**Definition**: `density = mean(S) × log(1 + count(S))` where S = scores above threshold (0.4). Penalizes having many moderate conflicts (a cluster of similar titles), not just one near-identical one.
+
+**How used**: Added as a feature (`conflict_density`) fed into the ML model. Also used to apply a density penalty to the final probability if policy weight > 0.
+
+---
+
+### 10. Conflict Entropy
+**Definition**: Shannon entropy of the distribution of similarity scores across 5 bins. High entropy means conflicts are diverse across all similarity levels; low entropy means most conflicts are bunched at one level.
+
+**How used**: Added as `conflict_entropy` feature to the ML model. Helps distinguish a title that has one strong conflict (low entropy) from one that broadly matches many titles at a medium level (high entropy).
+
+---
+
+### 11. Logistic Regression with Platt Calibration
+**Definition**: Logistic regression is a linear classifier that outputs a probability using the sigmoid function. Platt calibration fits a sigmoid post-hoc to the raw classifier scores to ensure probabilities are well-calibrated (i.e., "70% probability" actually means correctly predicted 70% of the time).
+
+**How used**: The feature vector (10 features from `features.py`) is passed to `CalibratedClassifierCV(LogisticRegression(), method='sigmoid', cv=3)`. The output is a true conflict probability. The `verification_probability = 1 - conflict_probability` is returned to the user.
+
+---
+
+### 12. Feature Perturbation for Uncertainty Estimation
+**Definition**: Adds small Gaussian noise (σ=0.02) to the feature vector N times, re-predicts each time, then takes the standard deviation of the predictions as the uncertainty estimate.
+
+**How used**: `_estimate_uncertainty()` in `model.py` runs 20 perturbations. The result becomes the ±half-width of the confidence interval shown in the UI.
+
+---
+
+### 13. NER (Named Entity Recognition) — spaCy
+**Definition**: Identifies and classifies named entities in text into categories (PERSON, GPE=Geopolitical Entity, ORG).
+
+**How used**: `extract_entities(title)` in `nlp_enrichment.py` runs the `en_core_web_sm` pipeline. Detected PERSON entities trigger Rule NER_PERSON if not already in static lists. Detected GPE entities outside the known Indian cities/states list trigger Rule NER_FOREIGN_GPE.
+
+---
+
+### 14. POS Tagging — spaCy
+**Definition**: Assigns grammatical part-of-speech labels (NOUN, VERB, ADJ, etc.) to each token.
+
+**How used**: `get_pos_tags()` detects if periodicity words (daily, weekly, etc.) are tagged as `ADJ` or `NOUN`. If so, `POS_PERIO_ADJ` rule is triggered, strengthening Rule 8 enforcement for titles like "Daily Tribune" where "Daily" modifies the noun.
+
+---
+
+### 15. Language Detection — Lingua + langdetect
+**Definition**: Statistical/neural models that classify the language of a text fragment from a set of candidates.
+
+**How used**: `detect_language_precise()` uses the Lingua library (bayesian n-gram model supporting 75 languages) to identify if a Romanized title is Hindi, Bengali, Tamil, etc. This replaces the script-only heuristic, allowing "Dainik Bhaskar" (written in Latin) to be correctly identified as Hindi. The language label is used as the `language_flag` feature (0=English, 1=non-English) and in the API response.
+
+---
+
+### 16. PRGI Rule Engine (18 Rules)
+**Definition**: A deterministic rule-based system implementing the 18 official admissibility guidelines from the Press Registration of Periodicals Act, 2023.
+
+**Rules implemented**:
+1. Generic/Root Word (single generic word)
+2. Phonetic/Visual (handled by L3)
+3. Offensive/Negative Connotation words
+4. Pure Abbreviation or Numeral
+5. Combination of existing titles (enhanced with NER + major title families)
+6. Owner/Publisher name in title
+7. Non-text characters + emojis
+8. Generic prefix/suffix + redundant periodicity
+9. Judicial pronouncement (manual review flag)
+10. Sovereignty/Integrity terms
+11. National Symbols/Emblems
+12. Government/Regulatory body names
+13. Foreign place names
+14. National Leader names
+15. TV/Radio channel names
+16. Well-known publication titles (handled by L3)
+17. Non-periodical type words
+18. Transfer restrictions (workflow-level)
++ NER_PERSON, NER_FOREIGN_GPE, NER_ORG (new dynamic rules)
++ POS_PERIO_ADJ (new POS-based rule)
+
+---
+
+## Part 4: Tech Stack Q&A
+
+### Backend
+
+**Q: Why FastAPI instead of Flask or Django?**
+FastAPI offers automatic OpenAPI docs, async support (critical for non-blocking I/O), Pydantic data validation, and native `BackgroundTasks` for offloading DB writes — all without boilerplate. It also natively handles `multipart/form-data` (needed for file upload).
+
+**Q: Why SQLite instead of PostgreSQL?**
+For a hackathon deployment on a single machine, SQLite is zero-config, portable, and fast enough for read-heavy workloads. The DB writes are offloaded to background threads so they don't slow the response. Migration to PostgreSQL would only require changing the `DATABASE_URL` in `config.py`.
+
+**Q: Why is the retrieval index in-memory (not Elasticsearch/FAISS)?**
+160K titles fit comfortably in <500MB RAM. A TF-IDF matrix of 160K × 50K features (sparse) takes ~80MB. In-memory access is nanosecond-speed vs. milliseconds for network calls to Elasticsearch. FAISS would be the next step if the database scaled to millions.
+
+**Q: Why Logistic Regression and not a deep neural network?**
+Logistic regression is interpretable (feature coefficients show which dimension drove the decision), fast to train, robust to small labeled datasets, and Platt-calibrated probabilities are reliable. A neural network would overfit on a small training set and would be a "black box" — unacceptable for a regulatory system where decisions must be explainable.
+
+**Q: What is the role of BackgroundTasks in the pipeline?**
+SQLite writes (INSERT to Applications, EvaluationResults, SimilarityDetails, AuditLog) take 100–400ms. By deferring them via `background_tasks.add_task()`, the API returns the result to the user in <50ms while the DB write happens asynchronously.
+
+**Q: What is Platt calibration?**
+Raw logistic regression scores (logits) don't always correspond to well-calibrated probabilities. Platt calibration fits a sigmoid function on top using held-out data (3-fold CV), ensuring "70% conflict probability" actually reflects historical accuracy. This is required for the hackathon's verification probability formula `P(register) = 1 - P(conflict)`.
+
+**Q: How does the system prevent duplicate title submissions?**
+1. At evaluation time, the title is added to the live in-memory index (`retriever.add_title()`). Future submissions in the same server session compare against it.
+2. All evaluated applications are persisted to the database — an admin can query history.
+3. If the same title is submitted again, the retrieval stage will find it as the top-1 candidate with 100% similarity.
+
+**Q: How are JWT tokens used?**
+On login, `auth.py` creates a JWT containing the user's ID and role, signed with a secret key using HS256. Every protected endpoint uses `Depends(get_current_user)` which validates the token from the `Authorization: Bearer <token>` header.
+
+### Frontend
+
+**Q: Why Next.js?**
+Next.js provides the App Router (file-based routing), server components for fast initial load, and TypeScript support out of the box. The frontend is deployed as a dev server but can be built to a static export or Node.js server.
+
+**Q: Why no global state (Redux/Zustand)?**
+The app is page-scoped — each page manages its own state. Auth tokens are read from `localStorage` via `api.ts`. No cross-page state sharing is needed beyond authentication.
+
+**Q: Where are radar charts implemented?**
+`components/RadarChart.tsx` — Pure SVG math. Five axes are evenly distributed at 72° intervals. Each score (0–1) maps to a radius. Points are connected with `<polygon>` and the background grid is drawn with concentric `<polygon>` rings.
+
+**Q: How does the verification probability display work?**
+`verification_probability` is returned directly from the backend (`1 - conflict_probability`). The UI displays it as `XX.X% chance of being registered` in the top right of the verdict banner with green (ACCEPTED) or red (REJECTED) color coding.
+
+---
+
+## Part 5: Files Deleted in Cleanup
+
+| File | Reason Deleted |
+|---|---|
+| `pip_install.log` | Build artifact, no runtime use |
+| `pip_install_datasets.log` | Build artifact |
+| `train.log` | Training artifact, model already saved |
+| `accuracy_results.txt` | Stale benchmark output |
+| `scrape_out.txt` | Scraping artifact, raw data already in JSON |
+| `prgi.html` | Source HTML downloaded during scraping |
+| `scrape_all_prgi.py` | One-time scraping script, already done |
+| `test_scrape.py` / `test_scrape_1000.py` | Dev-only scraper tests |
+| `test_db.py` / `test_models.py` / `test_real_db.py` | Superseded by `test_eval.py` |
+| `test_upload.py` / `test_upload2.py` | Ad-hoc test scripts, not part of test suite |
+| `test.csv` | Temp test file |
+| `force_init.py` / `force_seed.py` | One-time emergency scripts |
+| `frontend.log` / `frontend_error.log` | Runtime log files |

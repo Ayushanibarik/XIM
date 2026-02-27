@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>PRAMANIKA Project Reference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: #ffffff;
+  }
+  .doc-header {
+    background: linear-gradient(135deg, #1C1070 0%, #4f46e5 60%, #7C3AED 100%);
+    color: white;
+    padding: 44pt 40pt 32pt 40pt;
+    margin-bottom: 28pt;
+  }
+  .doc-header h1 {
+    font-size: 24pt;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 6pt;
+    letter-spacing: 1px;
+  }
+  .doc-header p { font-size: 11pt; opacity: 0.85; color: #e0d9ff; margin: 0; }
+  .content { padding: 0 40pt 40pt 40pt; }
+  h1 {
+    font-size: 17pt; font-weight: 800; color: #1C1070;
+    margin: 26pt 0 9pt 0; padding-bottom: 5pt;
+    border-bottom: 2.5pt solid #7C3AED;
+  }
+  h2 {
+    font-size: 13pt; font-weight: 700; color: #2d2d6b;
+    margin: 18pt 0 7pt 0; padding-left: 8pt;
+    border-left: 3pt solid #7C3AED;
+  }
+  h3 {
+    font-size: 11pt; font-weight: 700; color: #4f46e5;
+    margin: 13pt 0 5pt 0;
+  }
+  h4 { font-size: 10.5pt; font-weight: 600; color: #374151; margin: 9pt 0 4pt 0; }
+  p { margin: 5pt 0; color: #1f2937; }
+  code {
+    font-family: 'Courier New', monospace; font-size: 8.5pt;
+    background: #f0f0ff; color: #312e81;
+    padding: 1pt 4pt; border-radius: 3pt; border: 0.5pt solid #c7d2fe;
+  }
+  pre {
+    background: #0f0f1a; color: #e2e8f0;
+    padding: 12pt; border-radius: 7pt; font-size: 8pt;
+    white-space: pre-wrap; word-wrap: break-word;
+    margin: 9pt 0; border-left: 3pt solid #7C3AED;
+  }
+  pre code { background: transparent; color: inherit; border: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 11pt 0; font-size: 9.5pt; }
+  thead tr { background: #1C1070; color: white; }
+  thead th { padding: 6pt 9pt; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f5f3ff; }
+  tbody tr:nth-child(odd) { background: #ffffff; }
+  tbody td { padding: 5pt 9pt; border-bottom: 0.5pt solid #e0e7ff; vertical-align: top; color: #1f2937; }
+  ul, ol { margin: 5pt 0 5pt 16pt; color: #1f2937; }
+  li { margin: 2pt 0; }
+  hr { border: none; border-top: 1.5pt solid #e0e7ff; margin: 18pt 0; }
+  blockquote {
+    border-left: 4pt solid #F59E0B; background: #fffbeb;
+    padding: 7pt 13pt; margin: 9pt 0; border-radius: 0 5pt 5pt 0; color: #92400e;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+    @bottom-center {
+      content: "PRAMANIKA | Project Reference   Page " counter(page) " of " counter(pages);
+      font-size: 8pt; color: #9ca3af;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="doc-header">
+    <h1>PRAMANIKA</h1>
+    <p>Publication Title Verification System &mdash; Complete Project Reference</p>
+    <p style="margin-top:6pt; font-size:9.5pt; opacity:0.7;">Press Registrar General of India (PRGI/RNI) &nbsp;|&nbsp; AI-Powered Regulatory Compliance Platform</p>
+  </div>
+  <div class="content">
+    <h1 id="pramanika-complete-project-reference">PRAMANIKA — Complete Project Reference</h1>
+<h2 id="publication-title-verification-system-for-prgirni">Publication Title Verification System for PRGI/RNI</h2>
+<hr />
+<h2 id="part-1-project-structure-after-cleanup">Part 1: Project Structure After Cleanup</h2>
+<pre><code>XIM/
+├── backend/
+│   ├── main.py                    ← FastAPI entry point
+│   ├── config.py                  ← All constants, word-lists, thresholds
+│   ├── requirements.txt           ← Python dependencies
+│   ├── calculate_accuracy.py      ← Accuracy benchmarking script
+│   ├── profile_speed.py           ← Latency profiling script
+│   ├── seed_77k.py                ← Seeds 77K PRGI titles into DB
+│   ├── train_custom_models.py     ← Trains semantic + ML model
+│   ├── test_eval.py               ← Integration test for evaluations
+│   ├── test_prgi_100.py           ← Batch accuracy test (100 titles)
+│   ├── pramanika.db               ← SQLite database (root copy)
+│   ├── api/
+│   │   ├── auth.py                ← JWT login/register endpoints
+│   │   ├── evaluate.py            ← /evaluate and /evaluate/upload endpoints
+│   │   ├── routes.py              ← History, admin, audit, overrides, monitoring
+│   │   ├── analytics.py           ← Analytics and stats endpoints
+│   │   └── application.py        ← Application management endpoints
+│   ├── core/
+│   │   ├── normalizer.py          ← L1: Input normalization
+│   │   ├── retrieval.py           ← L2: TF-IDF candidate retrieval
+│   │   ├── similarity.py          ← L3: 5-dimensional similarity engine
+│   │   ├── custom_phonetics.py    ← Custom Indic phonetic algorithm
+│   │   ├── rules.py               ← L4: 18 PRGI rule engine
+│   │   ├── features.py            ← L5: ML feature aggregation
+│   │   ├── model.py               ← L6: Calibrated ML model
+│   │   ├── decision.py            ← L7-8: Decision + risk classification
+│   │   ├── pipeline.py            ← End-to-end orchestrator
+│   │   ├── nlp_enrichment.py      ← NLP layer: language detection, NER, POS
+│   ├── governance/
+│   │   ├── audit.py               ← Audit trail logging
+│   │   ├── drift.py               ← Model drift detection
+│   │   ├── fairness.py            ← Fairness monitoring
+│   │   ├── legal.py               ← Legal compliance checks
+│   │   ├── overrides.py           ← Manual override system
+│   │   └── policy.py              ← Decision policy management
+│   ├── db/
+│   │   ├── database.py            ← SQLAlchemy engine setup
+│   │   ├── models.py              ← ORM table definitions
+│   │   └── seed.py                ← Database seeder
+│   ├── data/
+│   │   ├── models/                ← Trained ML models (joblib files)
+│   │   ├── pramanika.db           ← Primary SQLite database
+│   │   └── prgi_scraped.json      ← 77K+ titles scraped from PRGI
+│   └── auth/                      ← Auth utilities (JWT helpers)
+├── frontend/
+│   ├── app/
+│   │   ├── layout.tsx             ← Root layout (navbar, auth shell)
+│   │   ├── page.tsx               ← Root redirect → /evaluate
+│   │   ├── globals.css            ← Full design system CSS
+│   │   ├── evaluate/page.tsx      ← Title evaluation page
+│   │   ├── dashboard/page.tsx     ← Analytics dashboard
+│   │   ├── history/page.tsx       ← Evaluation history
+│   │   ├── admin/page.tsx         ← Admin controls
+│   │   ├── audit/page.tsx         ← Audit log viewer
+│   │   ├── fairness/page.tsx      ← Fairness stats
+│   │   ├── monitoring/page.tsx    ← System monitoring
+│   │   ├── overrides/page.tsx     ← Manual override management
+│   │   ├── workflow/page.tsx      ← PRGI workflow guide
+│   │   ├── login/page.tsx         ← Auth pages
+│   │   ├── components/            ← RadarChart, reusable UI
+│   │   └── lib/
+│   │       ├── api.ts             ← All HTTP client functions
+│   │       └── types.ts           ← TypeScript type definitions
+│   └── next.config.ts             ← Next.js configuration
+</code></pre>
+<hr />
+<h2 id="part-2-every-file-purpose-role">Part 2: Every File — Purpose &amp; Role</h2>
+<h3 id="backend-core">Backend Core</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.py</code></td>
+<td>FastAPI application factory. Registers all routers, adds CORS middleware, runs startup events (DB init, index loading, model warm-up, NLP layer preloading). THE glue that holds the backend together.</td>
+</tr>
+<tr>
+<td><code>config.py</code></td>
+<td>Single source of truth for all tuning constants — word-lists (OFFENSIVE_WORDS, BANNED_WORDS, SOVEREIGNTY_TERMS), RISK_BANDS thresholds, MODEL_DIR path, policy weights. If you change a constant it cascades everywhere.</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>Python dependency manifest. Used by <code>pip install -r requirements.txt</code> to recreate the environment.</td>
+</tr>
+<tr>
+<td><code>calculate_accuracy.py</code></td>
+<td>Dev-only benchmarking script. Runs 100 known title pairs through the pipeline and measures correct accept/reject rate. Used to validate model quality during development.</td>
+</tr>
+<tr>
+<td><code>profile_speed.py</code></td>
+<td>Dev-only latency profiler. Times each stage of the pipeline to identify bottlenecks. Not used in production.</td>
+</tr>
+<tr>
+<td><code>seed_77k.py</code></td>
+<td>One-time data script to insert ~77,000 registered PRGI titles from <code>prgi_scraped.json</code> into the database. Run only once to populate the database.</td>
+</tr>
+<tr>
+<td><code>train_custom_models.py</code></td>
+<td>One-time training script. Trains the sentence-transformer semantic model and the logistic regression classifier. Saves artifacts to <code>data/models/</code>.</td>
+</tr>
+<tr>
+<td><code>test_eval.py</code></td>
+<td>Integration test that submits a title to the API and validates the response shape.</td>
+</tr>
+<tr>
+<td><code>test_prgi_100.py</code></td>
+<td>Accuracy validation test — runs 100 real PRGI title pairs and checks decision correctness. Useful before submitting to hackathon.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="backend-api-layer-api">Backend API Layer (<code>api/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auth.py</code></td>
+<td>Handles user login and registration. Issues JWT tokens on success. Protects all other endpoints via <code>Depends(get_current_user)</code>.</td>
+</tr>
+<tr>
+<td><code>evaluate.py</code></td>
+<td>Core evaluation endpoints: <code>POST /api/evaluate</code> (manual title input) and <code>POST /api/evaluate/upload</code> (CSV/PDF file upload). Entry point for all title verification requests.</td>
+</tr>
+<tr>
+<td><code>routes.py</code></td>
+<td>Groups 5 secondary routers: history (past evaluations), admin (policy management), audit (audit log), overrides (manual verdicts), monitoring (system health).</td>
+</tr>
+<tr>
+<td><code>analytics.py</code></td>
+<td>Provides aggregated statistics (decision counts, similarity distributions) for the dashboard charts.</td>
+</tr>
+<tr>
+<td><code>application.py</code></td>
+<td>Manages application lifecycle — viewing submitted applications, status updates.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="backend-core-engine-core">Backend Core Engine (<code>core/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normalizer.py</code></td>
+<td><strong>L1</strong>: Every submitted title passes through here first. Strips invisible chars, replaces homoglyphs (Cyrillic 'A' → Latin 'A'), Unicode-normalizes (NFC→NFKD), transliterates (Hindi→Latin via unidecode), lowercases, strips punctuation. Ensures comparisons are fair and adversarial tricks don't bypass detection.</td>
+</tr>
+<tr>
+<td><code>retrieval.py</code></td>
+<td><strong>L2</strong>: Maintains the in-memory index of all 160K+ registered titles. Uses TF-IDF vectorization with character n-grams (2-4) to find the top-50 most similar candidates quickly without full scan. Now also supports <code>add_title()</code> to track new submissions live.</td>
+</tr>
+<tr>
+<td><code>similarity.py</code></td>
+<td><strong>L3</strong>: The heart of the engine. Computes 5 similarity dimensions for every candidate pair and returns a weighted combined score. Also contains <code>_INDIC_SYNONYM_BRIDGE</code> for cross-language meaning detection.</td>
+</tr>
+<tr>
+<td><code>custom_phonetics.py</code></td>
+<td>Bespoke Indic phonetic algorithm. Replaces English Soundex/Metaphone with India-specific rules (bh→b, kh→k, dh→d, w↔v, z↔j, ee→i, etc.). Generates a 6-char phonetic skeleton for each word.</td>
+</tr>
+<tr>
+<td><code>rules.py</code></td>
+<td><strong>L4</strong>: 18 official PRGI admissibility rule checks plus NER/POS-augmented dynamic checks. Flags disallowed words, abbreviations, sovereignty terms, TV channel names, foreign places, national leaders, combinations, and more.</td>
+</tr>
+<tr>
+<td><code>features.py</code></td>
+<td><strong>L5</strong>: Converts the raw similarity scores and rule outputs into a fixed-length numeric feature vector that the ML model can consume. Also computes conflict density and conflict entropy.</td>
+</tr>
+<tr>
+<td><code>model.py</code></td>
+<td><strong>L6</strong>: The calibrated logistic regression classifier. Loads a pre-trained model from disk, runs Platt-calibrated probability prediction, estimates uncertainty via feature perturbation, computes per-feature contributions.</td>
+</tr>
+<tr>
+<td><code>decision.py</code></td>
+<td><strong>L7-L8</strong>: Applies policy weights and rule overrides to the raw probability, then classifies into risk bands (Safe/Moderate/High/Critical), generates the human-readable explanation trace, and returns the final verdict (ACCEPTED/REJECTED) plus the hackathon-required <code>verification_probability</code>.</td>
+</tr>
+<tr>
+<td><code>pipeline.py</code></td>
+<td>The orchestrator. Calls every layer in sequence (L1→L1b→L2→L3→L4→L5→L6→L7-L8), offloads DB writes to background tasks, updates the live index. The single function <code>evaluate_title()</code> is what each API endpoint calls.</td>
+</tr>
+<tr>
+<td><code>nlp_enrichment.py</code></td>
+<td><strong>L1b</strong> (new): Three NLP capabilities injected between normalization and retrieval. Language detection (Lingua + langdetect), Named Entity Recognition (spaCy), and POS tagging — all lazy-loaded and cached.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="governance-layer-governance">Governance Layer (<code>governance/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>audit.py</code></td>
+<td>Every evaluation writes an audit event with timestamp, user, title, and outcome. Required for PRGI regulatory compliance.</td>
+</tr>
+<tr>
+<td><code>drift.py</code></td>
+<td>Detects if the model's output distribution is shifting over time (e.g., suddenly accepting more titles). Alerts when probability averages drift beyond 2σ.</td>
+</tr>
+<tr>
+<td><code>fairness.py</code></td>
+<td>Measures whether decisions are consistent across languages and states. Catches demographic-level bias.</td>
+</tr>
+<tr>
+<td><code>legal.py</code></td>
+<td>The <code>LEGAL_DISCLAIMER</code> string and controlled vocabulary sanitizer — ensures no legally problematic language appears in the system's output.</td>
+</tr>
+<tr>
+<td><code>overrides.py</code></td>
+<td>Allows admin to manually override a machine decision with a human verdict. Logs the override with justification.</td>
+</tr>
+<tr>
+<td><code>policy.py</code></td>
+<td>Manages <code>DecisionPolicy</code> records — the weights assigned to each similarity dimension and the acceptance threshold. Policies are versioned and time-bounded.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="database-layer-db">Database Layer (<code>db/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.py</code></td>
+<td>Creates the SQLAlchemy engine and <code>SessionLocal</code> factory. Also defines <code>init_db()</code> to create all tables.</td>
+</tr>
+<tr>
+<td><code>models.py</code></td>
+<td>ORM definitions for 7 tables: <code>User</code>, <code>RegisteredTitle</code>, <code>Application</code>, <code>EvaluationResult</code>, <code>SimilarityDetail</code>, <code>DecisionPolicy</code>, <code>AuditLog</code>.</td>
+</tr>
+<tr>
+<td><code>seed.py</code></td>
+<td>Seeds default admin user, decision policy, and minimal title dataset on first startup.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-data">Data (<code>data/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pramanika.db</code></td>
+<td>The primary SQLite database. Contains all 77K+ registered PRGI titles + all evaluated applications.</td>
+</tr>
+<tr>
+<td><code>prgi_scraped.json</code></td>
+<td>Raw JSON of PRGI titles scraped from the public registry. Source of ground truth for the retrieval index.</td>
+</tr>
+<tr>
+<td><code>models/</code></td>
+<td>Stores <code>pramanika_model_latest.joblib</code> (ML classifier) and <code>custom_semantic_model/</code> (fine-tuned sentence-transformer).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="frontend-frontendapp">Frontend (<code>frontend/app/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why It Exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>layout.tsx</code></td>
+<td>Root layout wrapping all pages. Contains the top navigation bar, auth check redirect, global font loading.</td>
+</tr>
+<tr>
+<td><code>globals.css</code></td>
+<td>Entire design system — CSS variables (colors, spacing), glassmorphism card styles, risk-badge colors, sim-bar components, trace timeline, animations.</td>
+</tr>
+<tr>
+<td><code>evaluate/page.tsx</code></td>
+<td>The main feature page. Form for title input + file upload. On submit: calls API, renders verdict banner, radar chart per conflict, explanation trace, rule triggers, modify/resubmit buttons.</td>
+</tr>
+<tr>
+<td><code>dashboard/page.tsx</code></td>
+<td>Charts showing evaluation statistics — decision distribution, daily volume, top conflict titles.</td>
+</tr>
+<tr>
+<td><code>history/page.tsx</code></td>
+<td>Table of all past evaluations with filters.</td>
+</tr>
+<tr>
+<td><code>admin/page.tsx</code></td>
+<td>Policy editor. Allows admin to change similarity weights and thresholds.</td>
+</tr>
+<tr>
+<td><code>audit/page.tsx</code></td>
+<td>Audit log viewer showing who evaluated what and when.</td>
+</tr>
+<tr>
+<td><code>fairness/page.tsx</code></td>
+<td>Fairness stats — decision consistency across language groups.</td>
+</tr>
+<tr>
+<td><code>monitoring/page.tsx</code></td>
+<td>System health — API latency, model version.</td>
+</tr>
+<tr>
+<td><code>overrides/page.tsx</code></td>
+<td>List and create manual overrides for contested decisions.</td>
+</tr>
+<tr>
+<td><code>workflow/page.tsx</code></td>
+<td>Step-by-step PRGI workflow guide for non-technical users.</td>
+</tr>
+<tr>
+<td><code>lib/api.ts</code></td>
+<td>All <code>fetch()</code> calls to the backend, with auth headers and error handling. Exports: <code>evaluateTitle</code>, <code>evaluateFile</code>, <code>getHistory</code>, <code>getAnalytics</code>, etc.</td>
+</tr>
+<tr>
+<td><code>lib/types.ts</code></td>
+<td>TypeScript interfaces for <code>EvaluationResponse</code>, <code>ConflictDetail</code>, <code>RuleTrigger</code> etc.</td>
+</tr>
+<tr>
+<td><code>components/RadarChart.tsx</code></td>
+<td>SVG radar/spider chart rendered per conflict — shows the 5 similarity dimensions visually. Pure canvas math, no external chart library.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-3-algorithms-methods-used">Part 3: Algorithms &amp; Methods Used</h2>
+<h3 id="1-tf-idf-with-character-n-grams-retrieval-layer">1. TF-IDF with Character N-Grams (Retrieval Layer)</h3>
+<p><strong>Definition</strong>: Term Frequency–Inverse Document Frequency is a numerical statistic reflecting the importance of a term to a document relative to the corpus. Character n-grams (sequences of n characters) allow matching subword patterns regardless of word boundaries.</p>
+<p><strong>How used</strong>: The retrieval engine builds a TF-IDF matrix for all 160K registered titles using 2–4 character n-grams. When a new title arrives, its n-gram vector is computed and cosine-compared against the full matrix in milliseconds (vectorized NumPy/SciPy). Top 50 candidates are returned for deep analysis.</p>
+<p><strong>Why n-grams over word tokens?</strong> Because "DainikBhaskar" and "Dainik Bhaskar" share the same character sequences even if tokenized differently. Also handles misspellings.</p>
+<hr />
+<h3 id="2-levenshtein-edit-distance">2. Levenshtein Edit Distance</h3>
+<p><strong>Definition</strong>: Minimum number of single-character insertions, deletions, or substitutions to transform one string into another.</p>
+<p><strong>How used</strong>: <code>rapidfuzz.distance.Levenshtein.distance(a, b)</code> is one of 3 string similarity metrics. Converted to a ratio: <code>1 - dist / max(len(a), len(b))</code>. Catches spelling variations like "Namaskar" vs "Namascar".</p>
+<hr />
+<h3 id="3-jaro-winkler-similarity">3. Jaro-Winkler Similarity</h3>
+<p><strong>Definition</strong>: Extension of Jaro distance that gives extra weight to titles with common prefixes. Range: 0.0 (no match) to 1.0 (identical).</p>
+<p><strong>How used</strong>: <code>jellyfish.jaro_winkler_similarity(a, b)</code> — especially effective at catching prefix-heavy variations like "The Hindu" vs "The Hindustan".</p>
+<hr />
+<h3 id="4-token-sort-ratio-rapidfuzz">4. Token Sort Ratio (RapidFuzz)</h3>
+<p><strong>Definition</strong>: Sorts tokens alphabetically before comparing so word-order differences don't affect the score. Uses the Levenshtein subsequence on sorted tokens.</p>
+<p><strong>How used</strong>: <code>fuzz.token_sort_ratio(a, b) / 100</code> — catches "India Times" vs "Times India" as highly similar.</p>
+<p><strong>Combined string similarity</strong> = <code>0.35 × Levenshtein + 0.35 × Jaro-Winkler + 0.30 × TokenSort</code></p>
+<hr />
+<h3 id="5-custom-indic-phonetic-algorithm">5. Custom Indic Phonetic Algorithm</h3>
+<p><strong>Definition</strong>: A bespoke phonetic encoding for Romanized Indian words. Unlike Soundex (English-only), it handles:
+- Aspirates: <code>bh→b</code>, <code>dh→d</code>, <code>kh→k</code>, <code>gh→g</code>, <code>ph→f</code>, <code>th→t</code>
+- Vowel normalization: <code>ee→i</code>, <code>oo→u</code>, terminal silent <code>a</code> removed
+- Consonant equivalences: <code>w↔v</code>, <code>z↔j</code>, <code>q↔k</code>, <code>c→k</code>
+- Geminate removal: <code>tt→t</code>, <code>nn→n</code>
+- Vowel stripping (consonant skeleton extraction)</p>
+<p><strong>How used</strong>: Each word is encoded to a 6-character phonetic skeleton. If two words' skeletons match exactly → full match. If within Levenshtein distance 1 → partial match (0.8 credit). This catches "Namaskar" ≈ "Namascar" ≈ "Namaskaar".</p>
+<hr />
+<h3 id="6-sentence-transformers-neural-semantic-similarity">6. Sentence Transformers (Neural Semantic Similarity)</h3>
+<p><strong>Definition</strong>: Transformer-based neural networks that encode sentences into dense fixed-dimension vectors such that semantically similar sentences are geometrically close (high cosine similarity).</p>
+<p><strong>How used</strong>: A custom fine-tuned <code>SentenceTransformer</code> model is loaded at startup. For each evaluation, ALL 50 candidate titles are encoded in a single batch call (<code>batch_semantic_similarity</code>), then cosine similarity is computed using <code>sklearn.metrics.pairwise.cosine_similarity</code>. This catches thematic equivalences like "Morning Herald" ≈ "Dawn Dispatch" even with no shared words.</p>
+<hr />
+<h3 id="7-longest-common-subsequence-structural-similarity">7. Longest Common Subsequence (Structural Similarity)</h3>
+<p><strong>Definition</strong>: The longest sequence of tokens that appears in the same relative order in both titles, even if not contiguous.</p>
+<p><strong>How used</strong>: Used in <code>structural_similarity()</code> as one of 3 structural metrics. Combined with Jaccard set overlap (shared tokens / union of tokens) and length ratio.</p>
+<p><strong>Structural similarity</strong> = <code>0.45 × Jaccard + 0.35 × LCS_ratio + 0.20 × length_ratio</code></p>
+<hr />
+<h3 id="8-indic-synonym-bridge-cross-language-similarity">8. Indic Synonym Bridge (Cross-Language Similarity)</h3>
+<p><strong>Definition</strong>: A hand-curated dictionary mapping 50+ common Indian publication domain words (from Hindi, Urdu, Marathi, Bengali) to their English equivalents.</p>
+<p><strong>How used</strong>: Before comparing two normalized titles, each token is looked up in the bridge. "pratidin sandhya" → "daily evening". Then string similarity is re-computed on translated forms. The maximum of (translated_sim, base_sim) is used. This catches the exact hackathon example: "Pratidin Sandhya" ≈ "Daily Evening".</p>
+<hr />
+<h3 id="9-conflict-density-scoring">9. Conflict Density Scoring</h3>
+<p><strong>Definition</strong>: <code>density = mean(S) × log(1 + count(S))</code> where S = scores above threshold (0.4). Penalizes having many moderate conflicts (a cluster of similar titles), not just one near-identical one.</p>
+<p><strong>How used</strong>: Added as a feature (<code>conflict_density</code>) fed into the ML model. Also used to apply a density penalty to the final probability if policy weight &gt; 0.</p>
+<hr />
+<h3 id="10-conflict-entropy">10. Conflict Entropy</h3>
+<p><strong>Definition</strong>: Shannon entropy of the distribution of similarity scores across 5 bins. High entropy means conflicts are diverse across all similarity levels; low entropy means most conflicts are bunched at one level.</p>
+<p><strong>How used</strong>: Added as <code>conflict_entropy</code> feature to the ML model. Helps distinguish a title that has one strong conflict (low entropy) from one that broadly matches many titles at a medium level (high entropy).</p>
+<hr />
+<h3 id="11-logistic-regression-with-platt-calibration">11. Logistic Regression with Platt Calibration</h3>
+<p><strong>Definition</strong>: Logistic regression is a linear classifier that outputs a probability using the sigmoid function. Platt calibration fits a sigmoid post-hoc to the raw classifier scores to ensure probabilities are well-calibrated (i.e., "70% probability" actually means correctly predicted 70% of the time).</p>
+<p><strong>How used</strong>: The feature vector (10 features from <code>features.py</code>) is passed to <code>CalibratedClassifierCV(LogisticRegression(), method='sigmoid', cv=3)</code>. The output is a true conflict probability. The <code>verification_probability = 1 - conflict_probability</code> is returned to the user.</p>
+<hr />
+<h3 id="12-feature-perturbation-for-uncertainty-estimation">12. Feature Perturbation for Uncertainty Estimation</h3>
+<p><strong>Definition</strong>: Adds small Gaussian noise (σ=0.02) to the feature vector N times, re-predicts each time, then takes the standard deviation of the predictions as the uncertainty estimate.</p>
+<p><strong>How used</strong>: <code>_estimate_uncertainty()</code> in <code>model.py</code> runs 20 perturbations. The result becomes the ±half-width of the confidence interval shown in the UI.</p>
+<hr />
+<h3 id="13-ner-named-entity-recognition-spacy">13. NER (Named Entity Recognition) — spaCy</h3>
+<p><strong>Definition</strong>: Identifies and classifies named entities in text into categories (PERSON, GPE=Geopolitical Entity, ORG).</p>
+<p><strong>How used</strong>: <code>extract_entities(title)</code> in <code>nlp_enrichment.py</code> runs the <code>en_core_web_sm</code> pipeline. Detected PERSON entities trigger Rule NER_PERSON if not already in static lists. Detected GPE entities outside the known Indian cities/states list trigger Rule NER_FOREIGN_GPE.</p>
+<hr />
+<h3 id="14-pos-tagging-spacy">14. POS Tagging — spaCy</h3>
+<p><strong>Definition</strong>: Assigns grammatical part-of-speech labels (NOUN, VERB, ADJ, etc.) to each token.</p>
+<p><strong>How used</strong>: <code>get_pos_tags()</code> detects if periodicity words (daily, weekly, etc.) are tagged as <code>ADJ</code> or <code>NOUN</code>. If so, <code>POS_PERIO_ADJ</code> rule is triggered, strengthening Rule 8 enforcement for titles like "Daily Tribune" where "Daily" modifies the noun.</p>
+<hr />
+<h3 id="15-language-detection-lingua-langdetect">15. Language Detection — Lingua + langdetect</h3>
+<p><strong>Definition</strong>: Statistical/neural models that classify the language of a text fragment from a set of candidates.</p>
+<p><strong>How used</strong>: <code>detect_language_precise()</code> uses the Lingua library (bayesian n-gram model supporting 75 languages) to identify if a Romanized title is Hindi, Bengali, Tamil, etc. This replaces the script-only heuristic, allowing "Dainik Bhaskar" (written in Latin) to be correctly identified as Hindi. The language label is used as the <code>language_flag</code> feature (0=English, 1=non-English) and in the API response.</p>
+<hr />
+<h3 id="16-prgi-rule-engine-18-rules">16. PRGI Rule Engine (18 Rules)</h3>
+<p><strong>Definition</strong>: A deterministic rule-based system implementing the 18 official admissibility guidelines from the Press Registration of Periodicals Act, 2023.</p>
+<p><strong>Rules implemented</strong>:
+1. Generic/Root Word (single generic word)
+2. Phonetic/Visual (handled by L3)
+3. Offensive/Negative Connotation words
+4. Pure Abbreviation or Numeral
+5. Combination of existing titles (enhanced with NER + major title families)
+6. Owner/Publisher name in title
+7. Non-text characters + emojis
+8. Generic prefix/suffix + redundant periodicity
+9. Judicial pronouncement (manual review flag)
+10. Sovereignty/Integrity terms
+11. National Symbols/Emblems
+12. Government/Regulatory body names
+13. Foreign place names
+14. National Leader names
+15. TV/Radio channel names
+16. Well-known publication titles (handled by L3)
+17. Non-periodical type words
+18. Transfer restrictions (workflow-level)
++ NER_PERSON, NER_FOREIGN_GPE, NER_ORG (new dynamic rules)
++ POS_PERIO_ADJ (new POS-based rule)</p>
+<hr />
+<h2 id="part-4-tech-stack-qa">Part 4: Tech Stack Q&amp;A</h2>
+<h3 id="backend">Backend</h3>
+<p><strong>Q: Why FastAPI instead of Flask or Django?</strong>
+FastAPI offers automatic OpenAPI docs, async support (critical for non-blocking I/O), Pydantic data validation, and native <code>BackgroundTasks</code> for offloading DB writes — all without boilerplate. It also natively handles <code>multipart/form-data</code> (needed for file upload).</p>
+<p><strong>Q: Why SQLite instead of PostgreSQL?</strong>
+For a hackathon deployment on a single machine, SQLite is zero-config, portable, and fast enough for read-heavy workloads. The DB writes are offloaded to background threads so they don't slow the response. Migration to PostgreSQL would only require changing the <code>DATABASE_URL</code> in <code>config.py</code>.</p>
+<p><strong>Q: Why is the retrieval index in-memory (not Elasticsearch/FAISS)?</strong>
+160K titles fit comfortably in &lt;500MB RAM. A TF-IDF matrix of 160K × 50K features (sparse) takes ~80MB. In-memory access is nanosecond-speed vs. milliseconds for network calls to Elasticsearch. FAISS would be the next step if the database scaled to millions.</p>
+<p><strong>Q: Why Logistic Regression and not a deep neural network?</strong>
+Logistic regression is interpretable (feature coefficients show which dimension drove the decision), fast to train, robust to small labeled datasets, and Platt-calibrated probabilities are reliable. A neural network would overfit on a small training set and would be a "black box" — unacceptable for a regulatory system where decisions must be explainable.</p>
+<p><strong>Q: What is the role of BackgroundTasks in the pipeline?</strong>
+SQLite writes (INSERT to Applications, EvaluationResults, SimilarityDetails, AuditLog) take 100–400ms. By deferring them via <code>background_tasks.add_task()</code>, the API returns the result to the user in &lt;50ms while the DB write happens asynchronously.</p>
+<p><strong>Q: What is Platt calibration?</strong>
+Raw logistic regression scores (logits) don't always correspond to well-calibrated probabilities. Platt calibration fits a sigmoid function on top using held-out data (3-fold CV), ensuring "70% conflict probability" actually reflects historical accuracy. This is required for the hackathon's verification probability formula <code>P(register) = 1 - P(conflict)</code>.</p>
+<p><strong>Q: How does the system prevent duplicate title submissions?</strong>
+1. At evaluation time, the title is added to the live in-memory index (<code>retriever.add_title()</code>). Future submissions in the same server session compare against it.
+2. All evaluated applications are persisted to the database — an admin can query history.
+3. If the same title is submitted again, the retrieval stage will find it as the top-1 candidate with 100% similarity.</p>
+<p><strong>Q: How are JWT tokens used?</strong>
+On login, <code>auth.py</code> creates a JWT containing the user's ID and role, signed with a secret key using HS256. Every protected endpoint uses <code>Depends(get_current_user)</code> which validates the token from the <code>Authorization: Bearer &lt;token&gt;</code> header.</p>
+<h3 id="frontend">Frontend</h3>
+<p><strong>Q: Why Next.js?</strong>
+Next.js provides the App Router (file-based routing), server components for fast initial load, and TypeScript support out of the box. The frontend is deployed as a dev server but can be built to a static export or Node.js server.</p>
+<p><strong>Q: Why no global state (Redux/Zustand)?</strong>
+The app is page-scoped — each page manages its own state. Auth tokens are read from <code>localStorage</code> via <code>api.ts</code>. No cross-page state sharing is needed beyond authentication.</p>
+<p><strong>Q: Where are radar charts implemented?</strong>
+<code>components/RadarChart.tsx</code> — Pure SVG math. Five axes are evenly distributed at 72° intervals. Each score (0–1) maps to a radius. Points are connected with <code>&lt;polygon&gt;</code> and the background grid is drawn with concentric <code>&lt;polygon&gt;</code> rings.</p>
+<p><strong>Q: How does the verification probability display work?</strong>
+<code>verification_probability</code> is returned directly from the backend (<code>1 - conflict_probability</code>). The UI displays it as <code>XX.X% chance of being registered</code> in the top right of the verdict banner with green (ACCEPTED) or red (REJECTED) color coding.</p>
+<hr />
+<h2 id="part-5-files-deleted-in-cleanup">Part 5: Files Deleted in Cleanup</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Reason Deleted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pip_install.log</code></td>
+<td>Build artifact, no runtime use</td>
+</tr>
+<tr>
+<td><code>pip_install_datasets.log</code></td>
+<td>Build artifact</td>
+</tr>
+<tr>
+<td><code>train.log</code></td>
+<td>Training artifact, model already saved</td>
+</tr>
+<tr>
+<td><code>accuracy_results.txt</code></td>
+<td>Stale benchmark output</td>
+</tr>
+<tr>
+<td><code>scrape_out.txt</code></td>
+<td>Scraping artifact, raw data already in JSON</td>
+</tr>
+<tr>
+<td><code>prgi.html</code></td>
+<td>Source HTML downloaded during scraping</td>
+</tr>
+<tr>
+<td><code>scrape_all_prgi.py</code></td>
+<td>One-time scraping script, already done</td>
+</tr>
+<tr>
+<td><code>test_scrape.py</code> / <code>test_scrape_1000.py</code></td>
+<td>Dev-only scraper tests</td>
+</tr>
+<tr>
+<td><code>test_db.py</code> / <code>test_models.py</code> / <code>test_real_db.py</code></td>
+<td>Superseded by <code>test_eval.py</code></td>
+</tr>
+<tr>
+<td><code>test_upload.py</code> / <code>test_upload2.py</code></td>
+<td>Ad-hoc test scripts, not part of test suite</td>
+</tr>
+<tr>
+<td><code>test.csv</code></td>
+<td>Temp test file</td>
+</tr>
+<tr>
+<td><code>force_init.py</code> / <code>force_seed.py</code></td>
+<td>One-time emergency scripts</td>
+</tr>
+<tr>
+<td><code>frontend.log</code> / <code>frontend_error.log</code></td>
+<td>Runtime log files</td>
+</tr>
+</tbody>
+</table>
+  </div>
+</body>
+</html>

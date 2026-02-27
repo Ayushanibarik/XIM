@@ -1,0 +1,77 @@
+# 🚀 Pramanika Pitch Deck
+
+## Slide 1: Title Slide
+**Title:** PRAMANIKA
+**Subtitle:** Next-Generation AI Engine for Publication Title Verification 
+**Tagline:** *Decoding Linguistic and Semantic Conflicts in Milliseconds.*
+
+---
+
+## Slide 2: The Core Problem 
+*(Visual: A clogged funnel of paperwork turning red)*
+
+*   **Current State:** 
+    * Manual review processes are incredibly slow (weeks/months).
+    * Generic Western phonetic algorithms (like Soundex) **fail** completely on Indian languages.
+    * Misses "Thematic" infringement (e.g., "The Morning Post" vs "The Dawn Dispatch").
+*   **The Bottleneck:** Over-reliance on exact character matching rather than true **meaning** and **sound**.
+
+---
+
+## Slide 3: Our Novel Solution — 5-Layer AI Analysis
+*(Visual: Radar Chart Graphic showing 5 expanding dimensions)*
+
+We don't just compare letters; we decompose titles into 5 geometric layers:
+
+1.  🔡 **String Matching:** Advanced fuzzy logic (Levenshtein, Jaro-Winkler).
+2.  🗣️ **Acoustic Phonetics:** *Custom-built* Indic Phonetic Algorithm (understands aspirates, palatals).
+3.  🧠 **Deep Semantics:** Fine-tuned `SentenceTransformers` neural network catching thematic theft.
+4.  🧩 **Structural Overlap:** Jaccard token ratios and sequence analysis.
+5.  🌐 **Cross-Language Scripts:** Transliteration matching (Hindi ↔ English).
+
+---
+
+## Slide 4: System Architecture
+*(Visual: Below is a flowchart diagram representing the pipeline)*
+
+```mermaid
+graph LR
+    A[Title Input] --> B[Normalization Layer]
+    B --> C(Vector DB Retrieval)
+    
+    C --> D{Multi-Layer Engine}
+    D -->|Phonetics| E[Custom Encoder]
+    D -->|Semantics| F[Batched LLM]
+    D -->|String/Struct| G[Fuzzy Logic]
+    
+    E --> H((ML Classifier + Scaling))
+    F --> H
+    G --> H
+    
+    H --> I[Risk Decision & Probability]
+```
+
+*   **Speed:** Processing dropped from >30s to **<80ms** via matrix batching.
+
+---
+
+## Slide 5: Why it is Unique (Our Edge)
+*(Visual: Comparison Table or Split Screen)*
+
+*   **Custom Indic Phonetic Engine:**
+    *   *Competitors:* "Bhoomi" ≠ "Bhumi"
+    *   *Pramanika:* "Bhoomi" == "Bhumi" (100% Acoustic Match)
+*   **Custom Machine Learning Calibration:**
+    *   Trained an independent Logistic Regression classifier with Platt Scaling on real evaluated ground truths rather than hardcoded heuristics.
+*   **Zero-Dependency Data Vis:** 
+    *   Real-time Math-driven SVG Radar Charts visualize the geometric footprint of title conflicts—providing instant, mathematically-backed explanations.
+
+---
+
+## Slide 6: Vision & Impact
+*(Visual: A glowing green checkmark over a stack of approved documents)*
+
+*   ✅ **Instant Rulings:** Decisons generated in milliseconds rather than months.
+*   ✅ **Transparent AI:** "Box-glass" AI traces exactly *why* a conflict was flagged (no black box).
+*   ✅ **Scalability:** Built on Next.js and FastAPI—ready to ingest massive archival databases and extend to dozens of regional languages.
+*   **Goal:** The undisputed standard for modern patent, trademark, and publication registry verification.
